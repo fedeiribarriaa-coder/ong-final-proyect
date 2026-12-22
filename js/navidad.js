@@ -136,7 +136,7 @@ add('.ribbon', 'afterend', `<section class="nv-piro" aria-labelledby="piroTitle"
 
 /* ---------- Secciones ---------- */
 add('#adopciones .wrap', 'afterbegin', nv('nv-rastro', rastro()));
-add('#adopciones .section-head', 'beforeend', nota('Un perro no es un regalo de Navidad: es familia para toda la vida.'));
+add('#adopciones .section-head', 'beforeend', nota('Esta Navidad, sumá uno más a la familia.'));
 const OLA = 'M0 40C180 8 360 2 540 20S900 76 1080 66 1350 28 1440 20';
 add('#como', 'afterbegin', nv('nv-cielo', nieve()) + [-1, 0, 1, 2, 3].map(k => `<svg class="nv nv-ola${k < 0 ? '' : ` lu t${k + 1}`}"${k < 0 ? '' : ` style="--c:${COLOR[k]};--o:${-28 * k}"`} viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="${OLA}"/></svg>`).join(''));
 add('#tienda', 'beforeend', nv('nv-cuelga nv-c3', ADORNO.gato) + nv('nv-cielo', estrellas([[6, 14, 12], [92, 90, 15], [8, 94, 13]], '--sun-soft')));
