@@ -493,7 +493,7 @@ dialog[open]{animation:pop .5s var(--ease-out)}
 .field input:focus,.field textarea:focus,.field select:focus{outline:0;border-color:var(--river);box-shadow:0 0 0 4px rgba(90,62,43,.14)}
 .field input::placeholder,.field textarea::placeholder{color:#8A7060}
 .field.done input:not([type=file]),.field.done textarea,.field.done select{border-color:#8CC29C;background:#FAFFFB}
-.was-validated .field :invalid{border-color:var(--err);background:var(--err-soft);animation:shake .4s}
+.was-validated .field :invalid{border-color:var(--err)!important;background:var(--err-soft)!important;animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .field input[type=file]{width:100%;padding:12px;border:1.5px dashed var(--line-strong);border-radius:14px;background:var(--cream);font-weight:500}
 .field input[type=file]::file-selector-button{margin-right:12px;border:0;border-radius:999px;padding:9px 16px;background:var(--river);color:#fff;font-weight:700;cursor:pointer}
