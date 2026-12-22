@@ -5,6 +5,8 @@
 window.ONG = {
   SUPABASE_URL: 'https://ymfnjqueeijlbngbkzue.supabase.co',
   SUPABASE_KEY: 'sb_publishable_m0Flyr-F5ufagmxwlcGZKA_w16bhIfT', // clave pública (es segura en el front)
+  // Dirección del script de Google que manda por mail el formulario de adopción (termina en /exec)
+  FORM_URL: 'https://script.google.com/macros/s/AKfycbwP2YW2_INca6eNySoINeaGMY3Y1cHOu-PmPbSfvo447sBGh0jb9fgkh4HqBIU-5IHbqQ/exec',
 
   // WhatsApp que recibe los pedidos de la tienda. Formato internacional SIN + ni espacios.
   // Ejemplo Ramallo: 549 3407 123456  →  '5493407123456'
