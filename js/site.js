@@ -541,32 +541,93 @@ form.addEventListener('change', formProgress);
 formProgress();
 $('#startAdopt').addEventListener('click', () => openAdopt());
 
+/* Las fotos del celular pesan varios MB: se achican antes de enviar (FormSubmit acepta 10 MB en total) */
+async function shrinkPhoto(file, side, quality) {
+  if (!file.type.startsWith('image/') || file.size < 400 * 1024) return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+    const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', quality));
+    c.width = c.height = 0;
+    return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+  } catch { return file; } // formato que el navegador no puede leer: va la original
+  finally { URL.revokeObjectURL(url); }
+}
+const photoInputs = $$('input[type=file]', form);
+const photosMB = () => photoInputs.flatMap(i => [...i.files]).reduce((t, f) => t + f.size, 0) / 1048576;
+async function shrinkPhotos(side, quality) {
+  for (const input of photoInputs) {
+    const dt = new DataTransfer();
+    for (const f of input.files) dt.items.add(await shrinkPhoto(f, side, quality));
+    input.files = dt.files;
+  }
+}
+function adoptBusy(on) { const b = $('#adoptSubmit'); b.disabled = on; b.classList.toggle('loading', on); }
+// Si la persona vuelve atrás desde la página de envío, el botón tiene que funcionar de nuevo
+addEventListener('pageshow', e => { if (e.persisted) { adoptBusy(false); $('#formMsg').textContent = ''; } });
+const fileB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+const askText = el => (el.closest('.field')?.firstChild?.textContent || el.name).replace(/\*\s*$/, '').trim();
+/* Manda la solicitud al script de Google de la ONG, que la reenvía por mail con las fotos */
+async function sendByMail() {
+  const els = [...form.elements].filter(el => el.name && !el.name.startsWith('_'));
+  const fotos = [];
+  for (const el of els.filter(x => x.type === 'file')) for (const f of el.files) fotos.push({ campo: el.name, nombre: f.name, tipo: f.type, datos: await fileB64(f) });
+  const val = n => form.elements[n]?.value || '';
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const res = await fetch(C.FORM_URL, {
+      method: 'POST', signal: ctl.signal, // sin cabeceras propias: Google no acepta la consulta previa de CORS
+      body: JSON.stringify({
+        trampa: val('_honey'), nombre: val('nombre_completo'), animal: val('animal_interes'),
+        campos: els.filter(x => x.type !== 'file').map(x => ({ p: askText(x), r: x.value })), fotos
+      })
+    });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || 'sin respuesta');
+  } finally { clearTimeout(t); }
+}
+let panelSaved = ''; // evita guardar dos veces la misma solicitud si se reintenta
+
 form.addEventListener('submit', async e => {
   e.preventDefault();
+  if ($('#adoptSubmit').disabled) return;
   const msg = $('#formMsg');
   form.classList.add('was-validated');
   if (!form.checkValidity()) {
-    const bad = form.querySelector(':invalid');
+    const bad = form.querySelector('input:invalid, select:invalid, textarea:invalid'); // sin fieldset, que también cuenta como :invalid
     msg.className = 'form-msg err';
-    msg.textContent = 'Faltan completar campos obligatorios. Los marcamos en rojo.';
+    msg.textContent = bad?.name === 'correo' && bad.value ? 'Revisá el correo electrónico: parece incompleto.' : bad?.name === 'edad' && bad.value ? 'Revisá la edad: el formulario lo completa una persona mayor de 21 años.' : 'Faltan completar campos obligatorios. Los marcamos en rojo.';
     bad?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
     bad?.focus({ preventScroll: true });
     return;
   }
-  const files = $$('input[type=file]', form).flatMap(i => [...i.files]);
-  const totalMB = files.reduce((s, f) => s + f.size, 0) / 1048576;
-  if (totalMB > 9.5) {
+  adoptBusy(true);
+  msg.className = 'form-msg'; msg.textContent = 'Preparando las fotos…';
+  try {
+    await shrinkPhotos(1600, .8);
+    if (photosMB() > 9.5) await shrinkPhotos(1000, .65);
+  } catch (err) { console.warn('No se pudieron achicar las fotos:', err); }
+  if (photosMB() > 9.5) {
+    adoptBusy(false);
     msg.className = 'form-msg err';
-    msg.textContent = `Las fotos pesan ${totalMB.toFixed(1)} MB y el máximo es 10 MB. Probá con menos fotos o capturas de pantalla.`;
+    msg.textContent = `Las fotos pesan ${photosMB().toFixed(1)} MB y el máximo es 10 MB. Probá con menos fotos o capturas de pantalla.`;
     return;
   }
-  const btn = $('#adoptSubmit'); btn.disabled = true; btn.classList.add('loading');
-  msg.className = 'form-msg'; msg.textContent = 'Enviando solicitud…';
+  msg.textContent = 'Enviando solicitud…';
 
   // 1) Guardamos un resumen en el panel (si falla, igual se envía el mail)
   if (sb) {
     const fd = new FormData(form), respuestas = {};
     fd.forEach((v, k) => { if (!k.startsWith('_') && !(v instanceof File)) respuestas[k] = v; });
+    const huella = JSON.stringify(respuestas);
+    if (huella !== panelSaved) {
     const insert = sb.from('solicitudes_adopcion').insert({
       nombre_completo: respuestas.nombre_completo,
       telefono: respuestas.numero_contacto,
@@ -576,11 +637,24 @@ form.addEventListener('submit', async e => {
     });
     try {
       const r = await Promise.race([insert, new Promise(res => setTimeout(() => res({ error: { message: 'timeout' } }), 5000))]);
-      if (r?.error) console.warn('No se guardó en el panel:', r.error.message);
+      if (r?.error) console.warn('No se guardó en el panel:', r.error.message); else panelSaved = huella;
     } catch (err) { console.warn(err); }
+    }
   }
-  // 2) Envío por mail con fotos (FormSubmit)
-  HTMLFormElement.prototype.submit.call(form);
+  // 2) Envío por mail con fotos. Sin FORM_URL en config.js se sigue usando FormSubmit.
+  if (!C.FORM_URL) { HTMLFormElement.prototype.submit.call(form); return; }
+  try {
+    await sendByMail();
+    form.reset(); panelSaved = '';
+    $$('.field.done', form).forEach(x => x.classList.remove('done'));
+    form.classList.remove('was-validated'); msg.textContent = ''; formProgress();
+    $('#adoptDlg').close();
+    toast('¡Recibimos tu solicitud! Si cumplís los requisitos te contactamos esta semana.', 6000);
+  } catch (err) {
+    console.warn('No salió el mail:', err);
+    msg.className = 'form-msg err';
+    msg.textContent = 'No pudimos enviar la solicitud. Tus respuestas siguen acá: revisá tu conexión y tocá Enviar de nuevo. Si vuelve a fallar, escribinos por Instagram a @onganimalesramallo.';
+  } finally { adoptBusy(false); }
 });
 
 if (new URLSearchParams(location.search).get('enviado') === '1') {
