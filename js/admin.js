@@ -499,7 +499,7 @@ async function importDogs() {
 
 /* ---------- Solicitudes ---------- */
 const SOL_LABEL = { nueva: 'Nueva', en_revision: 'En revisión', apta: 'Apta', entrevista: 'Entrevista', aprobada: 'Aprobada', adoptada: 'Adoptada', no_apta: 'No apta' };
-const Q_LABEL = { edad: 'Edad', direccion_exacta: 'Dirección', profesion_ocupacion: 'Ocupación', numero_contacto: 'Teléfono', animal_interes: 'Animal de interés', acepta_otro_animal: '¿Adoptaría otro?', caracteristicas_animal: 'Qué busca', para_quien: '¿Para quién?', funcion_hogar: 'Función en el hogar', vivienda_propiedad: 'Vivienda', seguridad_exterior: 'Patio / balcón / terraza', horas_solo: 'Horas solo', cuidados_vacaciones: 'En vacaciones', dia_y_noche: 'Día y noche', personas_domicilio: 'Convivientes', otras_mascotas: 'Otras mascotas', recursos_economicos: 'Recursos', castracion: 'Castración', adaptacion: 'Adaptación', problemas_comportamiento: 'Problemas de conducta', mudanza: 'Mudanza', acuerdo_devolucion: 'Devolución a la ONG', calle_supervision: 'Calle / supervisión', seguimiento_whatsapp: 'Seguimiento', responsabilidad_vida: 'Responsabilidad', instagram_facebook: 'Instagram / Facebook' };
+const Q_LABEL = { correo: 'Correo electrónico', edad: 'Edad', direccion_exacta: 'Dirección', profesion_ocupacion: 'Ocupación', numero_contacto: 'Teléfono', animal_interes: 'Animal de interés', acepta_otro_animal: '¿Adoptaría otro?', caracteristicas_animal: 'Qué busca', para_quien: '¿Para quién?', funcion_hogar: 'Función en el hogar', vivienda_propiedad: 'Vivienda', seguridad_exterior: 'Patio / balcón / terraza', horas_solo: 'Horas solo', cuidados_vacaciones: 'En vacaciones', dia_y_noche: 'Día y noche', personas_domicilio: 'Convivientes', otras_mascotas: 'Otras mascotas', recursos_economicos: 'Recursos', castracion: 'Castración', adaptacion: 'Adaptación', problemas_comportamiento: 'Problemas de conducta', mudanza: 'Mudanza', acuerdo_devolucion: 'Devolución a la ONG', calle_supervision: 'Calle / supervisión', seguimiento_whatsapp: 'Seguimiento', responsabilidad_vida: 'Responsabilidad', instagram_facebook: 'Instagram / Facebook' };
 /* Solicitudes por semana (últimas 8 semanas, lunes a domingo), a partir de creado_en */
 function weekly(rows, n = 8) {
   const now = new Date(), d0 = new Date(now); d0.setHours(0, 0, 0, 0); d0.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
@@ -530,6 +530,25 @@ const solTable = rows => `<div class="table" role="table" aria-label="Solicitude
     <span><span class="pill ${esc(r.estado || 'nueva')}">${esc(SOL_LABEL[r.estado || 'nueva'] || r.estado)}</span></span>
   </button>`).join('')}</div>`;
 const bindSolTable = () => $$('[data-sol-open]').forEach(b => b.onclick = () => openSol(b.dataset.solOpen));
+/* Aprobar: pasa a "Apta" y el script de Google le manda el mail de felicitación. "No apta" nunca manda nada. */
+async function sendApto(id) {
+  if (!C.FORM_URL) { toast('Error: falta configurar el envío de mails (FORM_URL en config.js).'); return; }
+  const { data } = await sb.auth.getSession();
+  try {
+    const res = await fetch(C.FORM_URL, { method: 'POST', body: JSON.stringify({ accion: 'apto', id, token: data?.session?.access_token }) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error);
+    toast(out.ya ? 'A esta persona ya se le había mandado el mail.' : 'Listo: le mandamos el mail de felicitación.', 4500);
+  } catch (e) { console.error(e); toast('No se pudo mandar el mail' + (e.message ? ': ' + e.message : '.') + ' Podés reintentar desde la solicitud.', 7000); }
+}
+async function approveSol(r) {
+  const mail = String((r.respuestas || {}).correo || '').trim();
+  const ok = await ask({ title: `¿Aprobar a ${r.nombre_completo || 'esta persona'}?`, text: mail ? `Pasa a "Apta" y le llega un mail de felicitación a ${mail}.` : 'Pasa a "Apta". Esta solicitud no tiene correo, así que hay que avisarle por WhatsApp.', ok: mail ? 'Aprobar y avisar' : 'Aprobar' });
+  if (!ok) return false;
+  if (r.estado !== 'apta' && !await update('solicitudes_adopcion', r.id, { estado: 'apta' }, 'Solicitud aprobada.')) return false;
+  if (mail) await sendApto(r.id);
+  return true;
+}
 function openSol(id) {
   const r = S.solicitudes_adopcion.find(x => String(x.id) === String(id)); if (!r) return;
   const resp = r.respuestas || {}, tel = r.telefono || resp.numero_contacto;
@@ -542,17 +561,26 @@ function openSol(id) {
       <label class="field">Estado de la solicitud<select class="sel" data-sol="${esc(r.id)}">${Object.entries(SOL_LABEL).map(([v, l]) => `<option value="${v}" ${(r.estado || 'nueva') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       ${wa ? `<a class="btn btn-terra btn-sm" href="${esc(wa)}" target="_blank" rel="noopener">${icon('chat')}Escribir por WhatsApp</a>` : ''}
     </div>
+    <div class="sheet-decide">${['apta', 'aprobada', 'adoptada'].includes(r.estado)
+      ? (r.estado === 'apta' && resp.correo ? `<button class="btn btn-ghost btn-sm" type="button" data-mail>${icon('inbox')}Mandar mail de felicitación</button>` : '')
+      : `<button class="btn btn-terra btn-sm" type="button" data-apta>${icon('check')}${resp.correo ? 'Aprobar y avisar por mail' : 'Aprobar'}</button>${r.estado === 'no_apta' ? '' : '<button class="btn btn-ghost btn-sm" type="button" data-noapta>No apta</button>'}`}</div>
     <h3 class="sheet-sub">Respuestas del formulario</h3>
     ${Object.keys(resp).length ? `<dl class="qa">${Object.entries(resp).filter(([k]) => k !== 'nombre_completo').map(([k, v]) => `<div><dt>${esc(Q_LABEL[k] || k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '<p class="sub">Esta solicitud es anterior al panel nuevo: el detalle completo está en el mail.</p>'}
     <p class="sheet-note">${icon('inbox')}Las fotos del patio y de las mascotas llegan al mail de la ONG.</p>`,
-  root => { $('[data-sol]', root).onchange = async e => { if (await update('solicitudes_adopcion', r.id, { estado: e.target.value }, 'Estado actualizado.')) { render(); openSol(r.id); } }; });
+  root => {
+    const again = () => { render(); openSol(r.id); };
+    const go = (sel, fn) => { const b = $(sel, root); if (b) b.onclick = async () => { b.disabled = true; b.classList.add('loading'); try { await fn(); } finally { again(); } }; };
+    go('[data-apta]', () => approveSol(r));
+    go('[data-mail]', () => sendApto(r.id));
+    go('[data-noapta]', () => update('solicitudes_adopcion', r.id, { estado: 'no_apta' }, 'Marcada como no apta. No se le manda ningún mail.'));
+    $('[data-sol]', root).onchange = async e => { if (e.target.value === 'apta') { await approveSol(r); again(); return; } if (await update('solicitudes_adopcion', r.id, { estado: e.target.value }, 'Estado actualizado.')) { render(); openSol(r.id); } }; });
 }
 VIEWS.solicitudes = () => {
   const all = S.solicitudes_adopcion;
   const q = (filters.qSol || '').toLowerCase();
   let rows = filters.solicitudes === '*' ? all : all.filter(r => (r.estado || 'nueva') === filters.solicitudes);
   if (q) rows = rows.filter(r => `${r.nombre_completo} ${r.animal_interes}`.toLowerCase().includes(q));
-  $('#view').innerHTML = `<div class="toolbar">${filterBar('solicitudes', [['nueva', 'Nuevas'], ['en_revision', 'En revisión'], ['entrevista', 'Entrevista'], ['aprobada', 'Aprobadas'], ['adoptada', 'Adoptadas'], ['no_apta', 'No aptas'], ['*', 'Todas']], all, 'estado', 'nueva')}
+  $('#view').innerHTML = `<div class="toolbar">${filterBar('solicitudes', [['nueva', 'Nuevas'], ['en_revision', 'En revisión'], ['apta', 'Aptas'], ['entrevista', 'Entrevista'], ['aprobada', 'Aprobadas'], ['adoptada', 'Adoptadas'], ['no_apta', 'No aptas'], ['*', 'Todas']], all, 'estado', 'nueva')}
     <label class="search">${icon('search')}<input type="search" id="qSol" placeholder="Buscar por nombre o perro" value="${esc(filters.qSol || '')}" aria-label="Buscar solicitudes"></label></div>
     <div class="panel">${rows.length ? solTable(rows) : emptyBox('inbox', q ? 'Sin resultados' : 'No hay solicitudes en esta lista', q ? 'Probá con otro nombre.' : 'Las nuevas solicitudes del formulario aparecen acá y en el mail.')}</div>`;
   bindSolTable();
