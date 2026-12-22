@@ -273,6 +273,8 @@ button.tr:active{background:var(--sun-mist)}
 .sheet-dog b{font-family:var(--display);font-variation-settings:"SOFT" 50;font-weight:640;font-size:1.4rem;color:var(--earth-deep)}
 .sheet-actions{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
 .sheet-actions .field{font-size:.86rem}
+.sheet-decide{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:14px}
+.sheet-decide .btn:only-child{grid-column:1/-1}
 .sheet-sub{font-family:var(--body);font-size:.95rem;font-weight:700;color:var(--earth-deep);margin-top:4px}
 .sheet-note{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--cream);color:var(--muted);font-size:.88rem}
 .sheet-note .ico{width:18px;height:18px;flex:0 0 auto}
