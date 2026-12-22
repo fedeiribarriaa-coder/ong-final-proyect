@@ -4,7 +4,7 @@
    enmarca al perro del inicio, las fotos cuelgan como adornos y el sol del
    comienzo vuelve al final como luna.
    js/navidad.js la enciende sola hasta el 6 de enero. Para sacarla antes:
-   borrar de index.html las dos líneas que dicen "navidad".
+   borrar de index.html las tres líneas que dicen "navidad".
    Solo se animan transform y opacity; lo que no se ve queda en pausa.
    ===================================================================== */
 .navidad{--pata:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='2 1 20 21' fill='%23C65D3B'><ellipse cx='6' cy='9.5' rx='2.1' ry='2.7'/><ellipse cx='10' cy='5.6' rx='2.1' ry='2.8'/><ellipse cx='14.6' cy='5.6' rx='2.1' ry='2.8'/><ellipse cx='18.4' cy='9.6' rx='2.1' ry='2.7'/><path d='M12.3 11c-2.6 0-5.6 3.6-5.6 6.3 0 1.9 1.4 2.9 3 2.9 1.2 0 1.6-.6 2.6-.6s1.4.6 2.6.6c1.6 0 3-1 3-2.9 0-2.7-3-6.3-5.6-6.3Z'/></svg>");--v1:#3E7D4F;--v2:#2F6340;--v3:#6F9A62}
@@ -18,7 +18,7 @@
 @keyframes nvLuz{from{opacity:1}to{opacity:.12}}
 @keyframes nvPendulo{from{transform:rotate(calc(var(--g,4deg) * -1))}to{transform:rotate(var(--g,4deg))}}
 @keyframes nvBrilla{0%,100%{opacity:.1;transform:scale(.45) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
-@keyframes nvCae{to{transform:translate3d(var(--v),var(--alto),0)}}
+@keyframes nvCae{to{transform:translate3d(var(--v),var(--alto),0) rotate(var(--g))}}
 @keyframes nvFlota{from{transform:translate3d(0,-5px,0)}to{transform:translate3d(0,7px,0)}}
 @keyframes nvLate{0%,30%,100%{transform:scale(1)}8%{transform:scale(1.22)}16%{transform:scale(1)}22%{transform:scale(1.14)}}
 @keyframes nvPaso{0%,100%{opacity:.14}12%,55%{opacity:.95}75%{opacity:.14}}
@@ -27,11 +27,34 @@
 
 /* ---------- Encabezado ---------- */
 .navidad .brand{position:relative}
-.nv-gorro{position:absolute;left:-5px;top:-8px;width:27px;transform:rotate(-17deg)}
-.nv-gorro svg{transform-origin:20% 90%;animation:nvPendulo 3.6s ease-in-out infinite alternate;--g:3deg}
+.nv-gorro{position:absolute;left:14px;top:-5px;width:23px}
+.nv-gorro svg{transform-origin:42% 80%;animation:nvPendulo 3.6s ease-in-out infinite alternate;--g:3deg}
+
+/* ---------- La portada es de noche ---------- */
+.navidad{--noche:#1F120A;--enc:80px}
+/* Cada tamaño de estrella se repite a su propio ritmo: así no se ve la cuadrícula */
+.navidad .hero::before,.nv-piro::before{content:"";position:absolute;inset:0;background:radial-gradient(1.7px 1.7px at 22px 34px,#F9D597,transparent) 0 0/173px 191px,radial-gradient(1.2px 1.2px at 96px 88px,#fff,transparent) 0 0/127px 149px,radial-gradient(1.5px 1.5px at 148px 62px,#EADBCB,transparent) 0 0/211px 167px,radial-gradient(1.1px 1.1px at 58px 118px,#F9D597,transparent) 0 0/97px 131px,radial-gradient(2px 2px at 201px 150px,#fff,transparent) 0 0/307px 263px}
+.navidad .hero{margin-top:calc(var(--enc)*-1);padding-top:var(--enc);background:radial-gradient(52% 46% at 80% 46%,rgba(222,140,60,.34),transparent 72%),linear-gradient(180deg,var(--noche),#2E1B10 60%,#24150B)}
+.navidad .hero::before{--m:linear-gradient(transparent 56px,#000 66px,#000 100px,transparent 132px),linear-gradient(90deg,#000 calc(50% - 650px),transparent calc(50% - 610px),transparent 50%,#000 58%);-webkit-mask:var(--m);mask:var(--m)}
+.navidad .site-header:not(.scrolled) :is(.brand-name,.main-nav a){color:var(--cream)}
+.navidad .site-header:not(.scrolled) .main-nav a:hover{color:var(--sun-soft)}
+.navidad .hero :is(.hero-title,.hello,.hero-meta b,.nv-mensaje){color:var(--cream)}
+.navidad .hero-title :is(.w-fam,.w-fam:hover){color:var(--sun)}
+.navidad .hero-kicker,.nv-saludo{color:var(--sun-soft)}
+.navidad .hero-lead,.navidad .hero-meta{color:#E6D6C6}
+.navidad .hero-lead b{color:var(--sun)}
+.navidad .hero-lead mark{color:#fff;background-image:linear-gradient(transparent 55%,rgba(198,93,59,.85) 55%,rgba(198,93,59,.85) 92%,transparent 92%)}
+.navidad .hello{top:-8%}
+.navidad .hello .scribble{stroke:var(--cream)}
+.navidad .hero-faces button{border-color:#2E1B10}
+.navidad .orbit i:nth-child(2){background:var(--sun-soft)}
+.navidad .hero-actions .btn-dark{background:var(--sun);color:var(--earth-deep);box-shadow:0 14px 34px -14px rgba(242,178,51,.55)}
+.navidad .hero-actions .btn-dark:hover{background:var(--sun-soft)}
+.navidad .hero-actions .btn-ghost{background:transparent;border-color:rgba(249,243,237,.55);color:var(--cream)}
+.navidad .hero-actions .btn-ghost:hover{background:var(--cream);border-color:var(--cream);color:var(--earth-deep)}
 
 /* ---------- Guirnalda y adornos colgantes ---------- */
-.nv-luces{position:absolute;z-index:1;left:0;right:0;top:0;height:46px;background:50% 0/240px 46px repeat-x}
+.nv-luces{position:absolute;z-index:1;left:0;right:0;top:var(--enc);height:46px;background:50% 0/240px 46px repeat-x}
 .nv-luces i{position:absolute;inset:0;background:50% 0/240px 46px repeat-x;animation:nvPrende 3.6s linear infinite}
 /* Prenden y apagan por turnos, dos colores a la vez (nunca más de un cambio por segundo) */
 .t2{animation-delay:-.9s!important}.t3{animation-delay:-1.8s!important}.t4{animation-delay:-2.7s!important}
@@ -39,13 +62,16 @@
 .nv-cuelga{--r:0s;position:absolute;z-index:1;width:var(--w,46px);transform-origin:50% 0;animation:nvPendulo var(--d,4.6s) ease-in-out var(--r,0s) infinite alternate}
 .nv-cuelga::before{content:"";display:block;width:1.5px;height:var(--hilo,40px);margin:0 auto;background:var(--cuerda,var(--earth-3))}
 .navidad .hero-in{padding-top:42px}
-.nv-c1{right:22px;top:12px;--hilo:34px}
-.nv-c2{right:84px;top:18px;--hilo:8px;--w:26px;--d:3.7s;--r:-2s}
+.nv-c1{right:22px;top:calc(var(--enc) + 12px);--hilo:34px}
+.nv-c2{right:84px;top:calc(var(--enc) + 18px);--hilo:8px;--w:26px;--d:3.7s;--r:-2s}
 
 /* ---------- Banner ---------- */
-.nv-saludo{margin:0 0 2px;font-family:var(--hand);font-weight:600;font-size:clamp(1.9rem,1.4rem + 1.8vw,2.9rem);line-height:1;color:var(--terracotta-deep);transform:rotate(-3deg);transform-origin:left bottom}
-.navidad .hero-kicker{margin-bottom:8px}
-.nv-mensaje{margin:20px 0 0;color:var(--earth-deep);font-weight:600;max-width:46ch}
+.nv-saludo{margin:0 0 14px;font-family:var(--hand);font-weight:600;font-size:clamp(1.9rem,1.4rem + 1.8vw,2.9rem);line-height:1;transform:rotate(-3deg);transform-origin:left bottom}
+.navidad .hero-kicker{margin-bottom:16px}
+.navidad .hero-title{line-height:1.06}
+.navidad :is(main,.site-footer) h2,.navidad .footer-word{line-height:1.14}
+.navidad .section-head,.navidad .give-head,.navidad .river-head{row-gap:22px}
+.nv-mensaje{margin:20px 0 0;font-weight:600;max-width:46ch}
 .navidad .hero-visual .sun::after{content:"";position:absolute;inset:-9%;border-radius:50%;background:radial-gradient(circle,rgba(245,198,113,.5) 55%,rgba(245,198,113,0) 71%);animation:nvLuz 5s ease-in-out infinite alternate}
 /* La corona reemplaza al aro fino mientras dura la temporada */
 .navidad .portrait-ring{display:none}
@@ -57,7 +83,7 @@
 /* ---------- Destellos y nieve ---------- */
 .nv-cielo{position:absolute;inset:0;overflow:hidden;z-index:0}
 .nv-cielo i{position:absolute;left:var(--x);top:var(--y);width:var(--t);height:var(--t);background:var(--c,var(--sun));clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:nvBrilla var(--d,4.4s) ease-in-out var(--r) infinite}
-.nv-cielo b{position:absolute;top:-12px;left:var(--x);width:var(--t);height:var(--t);border-radius:50%;background:#fff;opacity:var(--o);animation:nvCae var(--d) linear var(--r) infinite}
+.nv-cielo b{position:absolute;top:-20px;left:var(--x);width:var(--t);height:var(--t);background:var(--copo) center/contain no-repeat;opacity:var(--o);animation:nvCae var(--d) linear var(--r) infinite}
 .adopt,.ig{position:relative}
 .adopt>.wrap,.river>.wrap,.give>.wrap,.ig>.wrap,.site-footer>.wrap,#tienda>.wrap{position:relative;z-index:1}
 
@@ -65,25 +91,54 @@
 .nv-rastro{display:flex;justify-content:space-between;width:min(280px,76%);height:50px;margin:0 auto clamp(34px,5vw,52px)}
 .nv-rastro i{width:17px;height:17px;margin-top:var(--y);rotate:var(--a);background:var(--pata) center/contain no-repeat;opacity:.14;animation:nvPaso 6.4s linear var(--r) infinite}
 
-/* ---------- Pirotecnia cero ---------- */
-.nv-piro{padding-top:clamp(56px,7vw,88px)}
-.piro{position:relative;display:grid;grid-template-columns:auto minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,3.4vw,48px);align-items:center;padding:clamp(28px,4vw,52px);border-radius:var(--r-xl);background:radial-gradient(120% 90% at 12% 0,var(--earth-2) 0,rgba(137,98,69,0) 60%),linear-gradient(160deg,var(--earth) 0,var(--earth-deep) 70%);color:var(--on-dark);box-shadow:var(--shadow-lg),inset 0 1px 0 rgba(255,255,255,.14);scroll-margin-top:100px}
-.piro-perro{position:relative;width:clamp(120px,13vw,170px);aspect-ratio:1}
+/* ---------- Pirotecnia cero: la Nochebuena del pueblo, de borde a borde ---------- */
+.nv-piro{position:relative;overflow:clip;margin-top:-26px;padding:clamp(92px,11vw,140px) 0 clamp(170px,19vw,250px);color:var(--on-dark);background:linear-gradient(180deg,var(--noche) 0,#2C1A0F 55%,#4A2F1D 100%)}
+/* Estrellas chicas: solo donde no hay texto (arriba, abajo y a los costados) */
+.nv-piro::before{--m:linear-gradient(#000 11%,transparent 16%,transparent 87%,#000 90%),linear-gradient(90deg,#000 calc(50% - 650px),transparent calc(50% - 620px),transparent calc(50% + 620px),#000 calc(50% + 650px));-webkit-mask:var(--m);mask:var(--m)}
+.nv-piro>.wrap{position:relative;z-index:1}
+.piro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(30px,4vw,56px);align-items:center;scroll-margin-top:110px}
+.piro-perro{position:relative;width:clamp(120px,17vw,210px);aspect-ratio:1}
 .piro-perro .marco{position:absolute;inset:0;border-radius:50%;background:var(--cream);box-shadow:0 0 0 7px var(--sun);overflow:hidden}
 .piro-perro svg{transform-origin:50% 90%;animation:nvPendulo 3.8s ease-in-out infinite alternate;--g:3.5deg}
 /* El ruido rebota: ondas que se apagan antes de llegar */
 .piro-perro::before,.piro-perro::after{content:"";position:absolute;inset:-20px;border-radius:50%;border:2px solid var(--sun);animation:nvOnda 3.6s ease-out infinite}
 .piro-perro::after{animation-delay:-1.8s}
-.piro h2{color:#fff;font-size:clamp(2.2rem,1.5rem + 2.2vw,3.2rem)}
+.piro h2{color:#fff;font-size:clamp(2.3rem,1.5rem + 2.8vw,3.7rem)}
 .piro h2 em{color:var(--sun);font-style:italic}
-.piro-txt>p{margin:14px 0 0;max-width:46ch}
-.piro-txt>.piro-dato{margin-top:12px;font-size:.92rem}
-.piro .btn{margin-top:22px}
-.piro-tips{padding-left:clamp(0px,3vw,40px);border-left:1px solid rgba(255,255,255,.16)}
-.piro-tips h3{color:#fff;margin-bottom:14px}
-.piro-tips ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
-.piro-tips li{position:relative;padding-left:32px;line-height:1.45}
-.piro-tips svg{position:absolute;left:0;top:.15em;width:20px;height:20px;fill:var(--sun)}
+.piro-txt>p{margin:18px 0 0;max-width:52ch}
+.piro-txt>.piro-dato{margin-top:14px;font-size:.92rem}
+.piro .btn{margin-top:26px}
+.piro-tips{grid-column:1/-1;margin-top:clamp(10px,2vw,24px)}
+.piro-tips h3{color:#fff;font-size:clamp(1.5rem,1.3rem + .8vw,2rem);margin-bottom:clamp(20px,2.4vw,30px)}
+.piro-tips ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.4vw,32px)}
+.piro-tips li{display:grid;gap:16px;align-content:start;line-height:1.45;font-weight:500;color:var(--cream)}
+/* Cuatro escenas que se cuentan de a una: cada una actúa 4 de los 16 segundos */
+.esc{position:relative;width:104px;aspect-ratio:1}
+.esc svg{position:relative;display:block;width:100%;height:100%;border-radius:26px;background:var(--earth);overflow:hidden}
+.esc::before{content:"";position:absolute;inset:-6px;border-radius:32px;border:2.5px solid var(--sun);opacity:0;animation:escTurno 16s linear var(--e) infinite}
+.esc :is(.hoja1,.hoja2,.chapa,.brillo,.duerme,.nota1,.nota2,.esteto){transform-box:fill-box}
+.esc .hoja1,.esc .hoja2{animation:escCierra 16s cubic-bezier(.4,0,.2,1) var(--e) infinite}
+.esc .hoja1{transform-origin:0 50%}.esc .hoja2{transform-origin:100% 50%}
+.esc .chapa{transform-origin:50% 0;animation:escChapa 16s ease-in-out var(--e) infinite}
+.esc .brillo{transform-origin:50% 50%;animation:escBrillo 16s ease-out var(--e) infinite}
+.esc .duerme{transform-origin:50% 100%;animation:escRespira 3.2s ease-in-out infinite alternate}
+.esc .nota1,.esc .nota2{animation:escNota 4s ease-out infinite}.esc .nota2{animation-delay:-2s}
+.esc .tacha{stroke-dasharray:1;animation:escTacha 16s ease-in-out var(--e) infinite}
+.esc .esteto{transform-origin:50% 0;animation:escEsteto 16s cubic-bezier(.16,1,.3,1) var(--e) infinite}
+@keyframes escTurno{0%,26%,100%{opacity:0}3%,22%{opacity:1}}
+@keyframes escCierra{0%{transform:none}3%,7%{transform:scaleX(.12)}17%,100%{transform:none}}
+@keyframes escChapa{0%,25%,100%{transform:none}4%{transform:rotate(22deg)}9%{transform:rotate(-17deg)}14%{transform:rotate(11deg)}19%{transform:rotate(-6deg)}}
+@keyframes escBrillo{0%,8%,24%,100%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1)}}
+@keyframes escRespira{from{transform:scaleY(1)}to{transform:scaleY(1.06)}}
+@keyframes escNota{0%{opacity:0;transform:translate(0,8px)}25%,60%{opacity:1}100%{opacity:0;transform:translate(6px,-14px)}}
+@keyframes escTacha{0%{stroke-dashoffset:0}2%,6%{stroke-dashoffset:1}14%,100%{stroke-dashoffset:0}}
+@keyframes escEsteto{0%{opacity:1;transform:none}2%,12%{opacity:0;transform:translateY(-14px)}20%,100%{opacity:1;transform:none}}
+/* El pueblo sobre una loma clara que se une con la sección de los perros */
+.nv-pueblo{position:absolute;left:0;right:0;bottom:-1px;height:clamp(118px,14vw,190px)}
+.nv-pueblo svg{position:absolute;inset:0;width:100%;height:100%}
+.nv-pueblo .v1,.nv-pueblo .v2{animation:nvBaja 7.2s linear infinite}.nv-pueblo .v2{animation-delay:-3s}
+.nv-fugaz{position:absolute;right:-130px;top:9%;width:120px;height:2px;border-radius:2px;background:linear-gradient(90deg,#FFF3DA,rgba(249,213,151,0));opacity:0;animation:nvFugaz 11s linear infinite}
+@keyframes nvFugaz{0%,82%{opacity:0;transform:rotate(-24deg) translateX(0)}84%{opacity:1}92%,100%{opacity:0;transform:rotate(-24deg) translateX(-620px)}}
 
 /* ---------- Adopciones: cada foto cuelga como un adorno ---------- */
 .navidad .dog-grid{row-gap:clamp(42px,4vw,56px)}
@@ -146,24 +201,31 @@
 .navidad .form-progress .track span{background:linear-gradient(90deg,var(--sun),var(--terracotta))}
 .nv-chispa{position:fixed;z-index:95;width:12px;height:12px;margin:-6px;background:var(--sun);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);pointer-events:none}
 
-@media (max-width:1000px){.piro{grid-template-columns:auto minmax(0,1fr)}.piro-tips{grid-column:1/-1;padding:24px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.16)}}
+@media (max-width:900px){.piro-tips ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:920px){.navidad .hero::before{--m:linear-gradient(transparent 56px,#000 66px,#000 100px,transparent 130px,transparent 34%,#000 37%,#000 70%,transparent 73%)}
+  .navidad .hero{background:radial-gradient(90% 26% at 56% 53%,rgba(222,140,60,.36),transparent 74%),linear-gradient(180deg,var(--noche),#2E1B10 60%,#24150B)}}
 @media (max-width:640px){
+  .navidad{--enc:68px}
   .nv-luces,.nv-luces i{background-size:200px 38px}
   .nv-luces{height:38px}
-  .nv-gorro{left:-4px;top:-7px;width:24px}
-  .piro{grid-template-columns:minmax(0,1fr);padding:36px 22px 30px;border-radius:28px;gap:30px}
-  .piro-perro{width:116px;margin:4px 0 0 12px}
+  .nv-gorro{left:12px;top:-5px;width:21px}
+  .piro{grid-template-columns:minmax(0,1fr);gap:34px}
+  .piro-perro{width:124px;margin:0 0 0 14px}
+  .piro-tips ul{grid-template-columns:minmax(0,1fr);gap:20px}
+  .piro-tips li{grid-template-columns:92px minmax(0,1fr);gap:18px;align-items:center;align-content:center}
+  .esc{width:92px}
   .piro .btn{width:100%;padding-inline:12px}
   .navidad .dog-body p{font-size:.88rem}
   .navidad .hero-kicker{max-width:calc(100% - 92px)}
   .navidad .hero-visual{margin-top:-12px}
   .navidad .portrait{left:7%;width:76%;bottom:14%}
-  .navidad .hello{top:1%}
+  .navidad .hello{top:-4%}
   .navidad .sun{top:5%}.navidad .orbit{top:5%}
 }
 @media (prefers-reduced-motion:reduce){
   .nv-cielo b{display:none}
   .nv-cielo i,.nv-rastro i{opacity:.55!important}
-  .navidad .step-ico::after,.navidad .btn::after,.piro-perro::before,.piro-perro::after{display:none}
+  .navidad .step-ico::after,.navidad .btn::after,.piro-perro::before,.piro-perro::after,.nv-fugaz{display:none}
+  .esc .brillo{opacity:0}
 }
 @media print{.nv{display:none}}
