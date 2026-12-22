@@ -59,22 +59,51 @@ const noche = () => '<i class="halo"></i>' + svg('0 0 390 196', `<defs><radialGr
   <path d="M156 112q11 6 22 0M223 134q8 4 16 0" fill="none" stroke="#C65D3B" stroke-width="4" stroke-linecap="round"/>`) + ventanas(0) + ventanas(1)
   + svg('0 0 390 196', '<path class="l-bd" stroke-width="7" d="M184 174c12 2 20-3 22-13"/>', 'class="cola"') + svg('0 0 390 196', '<path class="l-bd" stroke-width="5.5" d="M241 176c15 1 23-7 19-19-1-5-6-6-8-2"/>', 'class="cola2"')
   + svg('0 0 390 196', '<path class="f-ss" d="M195-10l2.6 13.4L211 6l-13.4 2.6L195 22l-2.6-13.4L179 6l13.4-2.6z"/>', 'class="astro"');
-const orejeras = svg('0 0 160 160', `<path class="f-b3" d="M40 170c2-38 18-62 40-62s38 24 40 62z"/><path class="f-t" d="M64 113c8 7 24 7 32 0l2 9c-9 8-27 8-36 0z"/><circle class="f-s" cx="80" cy="127" r="6"/><path class="f-b3" d="M47 72c0-24 14-38 33-38s33 14 33 38c0 27-14 45-33 45S47 99 47 72z"/><path class="f-c" d="M80 36c6 12 5 26 7 36 12 4 14 20 6 32-4 7-8 10-13 10s-9-3-13-10c-8-12-6-28 6-32 2-10 1-24 7-36z"/><path class="l-bd" stroke-width="3.6" d="M58 74q6-6 12 0M90 74q6-6 12 0M80 95v5M70 101q5 5 10 0 5 5 10 0"/><path class="f-bd" d="M72 87c0-5 16-5 16 0 0 4-5 8-8 8s-8-4-8-8z"/><path fill="none" stroke="#A9472A" stroke-width="7" stroke-linecap="round" d="M41 66C41 38 58 23 80 23s39 15 39 43"/><path fill="#896245" d="M44 84c-3 12-10 22-16 24 10 6 22-4 26-18zM116 84c3 12 10 22 16 24-10 6-22-4-26-18z"/><rect class="f-s" x="30" y="56" width="22" height="36" rx="11"/><rect class="f-s" x="108" y="56" width="22" height="36" rx="11"/><rect class="f-ss" x="35" y="62" width="5" height="22" rx="2.5"/><rect class="f-ss" x="113" y="62" width="5" height="22" rx="2.5"/>`);
+/* Cabeza del perrito: la misma en el retrato y en las escenas */
+const CABEZA = '<path class="f-b3" d="M47 72c0-24 14-38 33-38s33 14 33 38c0 27-14 45-33 45S47 99 47 72z"/><path class="f-c" d="M80 36c6 12 5 26 7 36 12 4 14 20 6 32-4 7-8 10-13 10s-9-3-13-10c-8-12-6-28 6-32 2-10 1-24 7-36z"/><path class="l-bd" stroke-width="3.6" d="M58 74q6-6 12 0M90 74q6-6 12 0M80 95v5M70 101q5 5 10 0 5 5 10 0"/><path class="f-bd" d="M72 87c0-5 16-5 16 0 0 4-5 8-8 8s-8-4-8-8z"/>';
+const orejeras = svg('0 0 160 160', `<path class="f-b3" d="M40 170c2-38 18-62 40-62s38 24 40 62z"/><path class="f-t" d="M64 113c8 7 24 7 32 0l2 9c-9 8-27 8-36 0z"/><circle class="f-s" cx="80" cy="127" r="6"/>${CABEZA}<path fill="none" stroke="#A9472A" stroke-width="7" stroke-linecap="round" d="M41 66C41 38 58 23 80 23s39 15 39 43"/><path fill="#896245" d="M44 84c-3 12-10 22-16 24 10 6 22-4 26-18zM116 84c3 12 10 22 16 24-10 6-22-4-26-18z"/><rect class="f-s" x="30" y="56" width="22" height="36" rx="11"/><rect class="f-s" x="108" y="56" width="22" height="36" rx="11"/><rect class="f-ss" x="35" y="62" width="5" height="22" rx="2.5"/><rect class="f-ss" x="113" y="62" width="5" height="22" rx="2.5"/>`);
+const PERRITO = `${CABEZA}<path fill="#896245" d="M52 50c-14 2-22 20-18 42 8 4 16-6 18-22zM108 50c14 2 22 20 18 42-8 4-16-6-18-22z"/>`;
+const hoja = (c, x) => `<g class="${c}"><rect x="${x}" y="17" width="32" height="58" fill="#FFF8E4" fill-opacity=".12" stroke="#F9F3ED" stroke-width="3.5"/><path d="M${x} 46h32" stroke="#F9F3ED" stroke-width="3"/><path d="M${x + 7} 35l9-9" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-opacity=".8"/></g>`;
+const corchea = (c, x, y, s) => `<g class="${c}"><g transform="translate(${x} ${y}) scale(${s})"><path d="M5 14V2l9-2v12" fill="none" stroke="#F9D597" stroke-width="2.2" stroke-linejoin="round"/><circle class="f-ss" cx="3" cy="14" r="3"/><circle class="f-ss" cx="12" cy="12" r="3"/></g></g>`;
+const ESCENAS = [
+  /* Adentro, con la ventana cerrada */
+  `<rect class="f-ss" x="16" y="17" width="64" height="58"/><g transform="translate(5 17) scale(.54)">${PERRITO}</g>${hoja('hoja1', 16)}${hoja('hoja2', 48)}<rect class="f-c" x="9" y="75" width="78" height="7" rx="3"/>`,
+  /* La chapita con el teléfono */
+  `<path class="f-b3" d="M0 0h96v14c-14 18-34 22-48 22S14 32 0 14z"/><path class="f-t" d="M0 10c16 18 34 21 48 21s32-3 48-21v12C80 40 62 43 48 43S16 40 0 22z"/><g class="chapa"><circle cx="48" cy="42" r="5" fill="none" stroke="#DE9A17" stroke-width="3"/><circle class="f-s" cx="48" cy="67" r="21"/><circle cx="48" cy="67" r="17" fill="none" stroke="#DE9A17" stroke-width="1.6"/><path class="f-bd" transform="translate(37 56) scale(.92)" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></g><path class="brillo" fill="#fff" d="M72 42l2.6 8.4L83 53l-8.4 2.6L72 64l-2.6-8.4L61 53l8.4-2.6z"/>`,
+  /* Duerme en su cucha, con música */
+  `<path class="f-td" d="M10 66h76v8c0 8-6 12-14 12H24c-8 0-14-4-14-12z"/><g class="duerme"><path class="f-b3" d="M26 70c0-18 14-26 30-26 18 0 28 12 28 26z"/><path d="M80 66c6-8 2-18-6-18" fill="none" stroke="#896245" stroke-width="6" stroke-linecap="round"/><ellipse class="f-b3" cx="32" cy="58" rx="19" ry="14"/><path class="f-c" d="M14 60c0-6 6-9 13-8 5 1 7 5 6 10-1 6-7 9-12 8-5 0-7-5-7-10z"/><ellipse class="f-bd" cx="15.5" cy="58" rx="3.6" ry="2.8"/><path class="l-bd" stroke-width="2.4" d="M25 52q4 3 8 0"/><path fill="#896245" d="M38 46c9 0 14 9 11 21-7 2-14-7-14-17z"/></g><path class="f-t" d="M6 68c14 6 70 6 84 0v7c-14 6-70 6-84 0z"/>${corchea('nota1', 56, 20, 1)}${corchea('nota2', 36, 14, .8)}`,
+  /* Pastilla tachada y estetoscopio */
+  `<g transform="translate(34 40) rotate(-38)"><path class="f-c" d="M0-9h11a9 9 0 0 1 0 18H0z"/><path class="f-t" d="M0-9h-11a9 9 0 0 0 0 18H0z"/></g><circle class="tacha" cx="34" cy="40" r="24" pathLength="1" fill="none" stroke="#F2B233" stroke-width="5"/><path class="tacha" pathLength="1" d="M17 23l34 34" stroke="#F2B233" stroke-width="5" stroke-linecap="round"/><g class="esteto" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#F9F3ED"><path stroke-width="4.5" d="M54 44v10c0 8 5 13 12 13s12-5 12-13V44"/><path stroke-width="4.5" d="M66 67c0 9-4 16-14 16-8 0-14-3-18-6"/><path stroke-width="4.5" stroke="#F9D597" d="M54 44h4M78 44h-4"/><circle class="f-s" cx="31" cy="76" r="7" stroke-width="3"/></g>`
+];
+const escena = i => `<span class="esc" aria-hidden="true" style="--e:${i * 4}s">${svg('0 0 96 96', ESCENAS[i])}</span>`;
+/* El pueblo de noche, sobre la loma clara */
+const LOTE = [[70, 78, 62, 34], [150, 70, 46, 28], [262, 74, 56, 40], [388, 82, 64, 34], [470, 76, 44, 30], [548, 76, 54, 38], [640, 80, 48, 30], [724, 86, 66, 38], [850, 80, 50, 30], [930, 74, 60, 40], [1050, 72, 48, 30], [1118, 76, 58, 36]];
+const luz = k => svg('0 0 1200 150', LOTE.map(([x, y, w, h], i) => `<rect class="${i % 3 ? 'f-s' : 'f-ss'}" x="${x + w * ((i + k) % 2 ? .18 : .58)}" y="${y - h + 7}" width="${w * .24}" height="${w * .26}" rx="1.5"/>`).join(''), `class="v${k + 1}" preserveAspectRatio="xMidYMax slice"`);
+const pueblo = () => svg('0 0 1200 150', LOTE.map(([x, y, w, h], i) => `<path fill="${i % 2 ? '#2C1A0F' : '#21130A'}" d="M${x} ${y + 12}v-${h + 12}l${w / 2}-${w * .4} ${w / 2} ${w * .4}v${h + 12}z"/>${i % 3 === 1 ? `<path fill="#2C1A0F" d="M${x + w * .7} ${y - h - w * .1}v-${w * .32}h7v${w * .4}z"/>` : ''}`).join('')
+  + '<path d="M0 88C160 62 300 66 460 80s320 18 460 0 200-14 280-4v80H0z" fill="#EADCCF"/><path class="f-c" d="M0 108c190-30 380-26 580-8s420 14 620-10v62H0z"/>', 'preserveAspectRatio="xMidYMax slice"') + luz(0) + luz(1);
 
 /* Destellos (posiciones pensadas para los márgenes) y nieve sobre los marrones */
 const estrellas = (l, c = '') => l.map(([x, y, t], i) => `<i style="--x:${x}%;--y:${y}%;--t:${t}px;--d:${(3.6 + i % 3 * .9).toFixed(1)}s;--r:-${(i * 1.1).toFixed(1)}s${c && `;--c:var(${c})`}"></i>`).join('');
-const nieve = () => Array.from({ length: innerWidth < 640 ? 12 : 22 }, () => { const d = az(13, 24); return `<b style="--x:${az(1, 98).toFixed(0)}%;--t:${az(3, 7).toFixed(1)}px;--o:${az(.25, .65).toFixed(2)};--d:${d.toFixed(1)}s;--r:-${az(0, d).toFixed(1)}s;--v:${az(-46, 46).toFixed(0)}px"></b>`; }).join('');
+/* Tres cristales de nieve: un brazo dibujado y repetido cada 60°, así la simetría es exacta */
+const CRISTAL = [
+  'M0 0V-45M0-17l-9-8M0-17l9-8M0-29l-11-10M0-29l11-10',
+  'M0-14V-45M0-14L12.1-7M0-31l-8-7M0-31l8-7M0 0V-14',
+  'M0 0V-38M0-20l-8-7M0-20l8-7M0-38l-6-6M0-38l6-6M0-38v-8'
+].map(d => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><g fill='none' stroke='#fff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'>${[0, 1, 2, 3, 4, 5].map(n => `<path transform='rotate(${n * 60})' d='${d}'/>`).join('')}</g></svg>`)}")`);
+CRISTAL.forEach((u, n) => document.documentElement.style.setProperty(`--copo${n}`, u));
+/* Los chicos caen más lento y se ven más tenues: parecen más lejos */
+const nieve = () => { const total = innerWidth < 640 ? 16 : 30; return Array.from({ length: total }, (_, n) => { const p = Math.random() ** 1.5, d = 30 - p * 12 + az(-2, 2); return `<b style="--x:${((n + az(.1, .9)) / total * 100).toFixed(1)}%;--t:${(8 + p * 11).toFixed(1)}px;--o:${(.32 + p * .4).toFixed(2)};--d:${d.toFixed(1)}s;--r:-${az(0, d).toFixed(1)}s;--v:${az(-50, 50).toFixed(0)}px;--g:${(az(90, 220) * (n % 2 ? 1 : -1)).toFixed(0)}deg;--copo:var(--copo${n % 3})"></b>`; }).join(''); };
 
 /* Guirnalda: un tramo de 240 px que se repite. Fondo con las lamparitas apagadas y una capa por color */
 const guia = k => {
   const Y = x => 4 + 22 * (1 - ((x - 120) / 120) ** 2), foco = (x, c) => `<path d='M${x} ${(Y(x) + 15).toFixed(1)}c-3.2-1.6-4.6-4-4.6-6.4a4.6 4.6 0 0 1 9.2 0c0 2.4-1.4 4.8-4.6 6.4z' fill='${c}'/>`;
   let d = '';
   if (k < 0) {
-    d = "<path d='M0 4Q120 48 240 4' fill='none' stroke='#5A3E2B' stroke-width='1.6'/>";
-    [[14, 1], [48, -1], [82, 1], [136, -1], [168, 1], [208, -1]].forEach(([x, s]) => { d += `<path d='M${x} ${Y(x).toFixed(1)}q${5 * s} -6 ${11 * s} -5q${-3 * s} 6 ${-11 * s} 5z' fill='#3E7D4F'/>`; });
+    d = "<path d='M0 4Q120 48 240 4' fill='none' stroke='#A67E5B' stroke-width='1.6'/>";
+    [[14, 1], [48, -1], [82, 1], [136, -1], [168, 1], [208, -1]].forEach(([x, s]) => { d += `<path d='M${x} ${Y(x).toFixed(1)}q${5 * s} -6 ${11 * s} -5q${-3 * s} 6 ${-11 * s} 5z' fill='#5C9A63'/>`; });
   } else d = `<radialGradient id='g'><stop stop-color='${COLOR[k]}' stop-opacity='.85'/><stop offset='.45' stop-color='${COLOR[k]}' stop-opacity='.35'/><stop offset='1' stop-color='${COLOR[k]}' stop-opacity='0'/></radialGradient>`;
   [18, 47, 76, 105, 135, 164, 193, 222].forEach((x, i) => {
-    if (k < 0) d += `<rect x='${x - 2.2}' y='${(Y(x) - 1).toFixed(1)}' width='4.4' height='5' rx='1.2' fill='#5A3E2B'/>` + foco(x, APAGADA[i % 4]);
+    if (k < 0) d += `<rect x='${x - 2.2}' y='${(Y(x) - 1).toFixed(1)}' width='4.4' height='5' rx='1.2' fill='#A67E5B'/>` + foco(x, APAGADA[i % 4]);
     else if (i % 4 === k) d += `<circle cx='${x}' cy='${(Y(x) + 8).toFixed(1)}' r='14' fill='url(#g)'/>${foco(x, COLOR[k])}<circle cx='${x - 1.3}' cy='${(Y(x) + 7).toFixed(1)}' r='1.3' fill='#fff'/>`;
   });
   return `background-image:url(&quot;data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='240' height='46'>${d}</svg>`)}&quot;)`;
@@ -83,14 +112,14 @@ const guia = k => {
 /* ---------- Encabezado y banner ---------- */
 add('.site-header .brand', 'beforeend', nv('nv-gorro', svg('0 0 48 40', '<path fill="#B4502F" d="M6 29C9 14 20 4 34 7c5 1 8 5 9 11l-6-3c0 5-1 9-3 14z"/><path class="f-td" d="M34 7c5 1 8 5 9 11l-6-3c-1-3-2-6-3-8z"/><g fill="#FFFCF8" stroke="#EADCCF"><circle cx="42.5" cy="20" r="4.5"/><rect x="2" y="26" width="36" height="10" rx="5"/></g>')));
 add('.hero', 'afterbegin', nv('nv-luces', [0, 1, 2, 3].map(k => `<i class="t${k + 1}" style="${guia(k)}"></i>`).join(''), guia(-1)) + nv('nv-cuelga nv-c1', ADORNO.perro) + nv('nv-cuelga nv-c2', ADORNO.estrella)
-  + nv('nv-cielo', estrellas([[3, 47, 15], [92, 43, 18], [95, 71, 13], [2, 70, 12], [48, 50, 14], [90, 93, 15], [70, 97, 11]])));
+  + nv('nv-cielo', nieve() + estrellas([[3, 47, 15], [92, 43, 18], [95, 71, 13], [2, 70, 12], [48, 50, 14], [90, 93, 15], [70, 97, 11], [55, 4.6, 14]], '--sun-soft') + '<u class="nv-fugaz"></u>'));
 add('#heroTitle', 'beforebegin', '<p class="nv-saludo">Esta Navidad</p>');
 add('.hero-actions', 'afterend', '<p class="nv-mensaje">En estas fiestas, abrile la puerta a quien espera un hogar.</p>');
 add('.portrait', 'beforeend', nv('nv-corona', corona()));
 
 /* ---------- Pirotecnia cero. Datos: Ordenanza Municipal 5494/16 y Centro de Monitoreo Municipal ---------- */
-const tip = t => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${PATA}</svg>${t}</li>`;
-add('.ribbon', 'afterend', `<section class="nv-piro" aria-labelledby="piroTitle"><div class="wrap"><div class="piro" id="pirotecnia-cero">
+const tip = (t, i) => `<li>${escena(i)}<span>${t}</span></li>`;
+add('.ribbon', 'afterend', `<section class="nv-piro" aria-labelledby="piroTitle">${nv('nv-cielo', estrellas([[88, 5, 18], [70, 9, 12], [93, 14, 13], [58, 4, 10], [1, 34, 11], [96.5, 47, 12], [1, 60, 12], [96.5, 69, 11], [8, 90, 12], [38, 89.5, 11], [66, 90.5, 12], [91, 89.5, 15]], '--sun-soft') + '<u class="nv-fugaz"></u>')}${nv('nv-pueblo', pueblo())}<div class="wrap"><div class="piro" id="pirotecnia-cero">
   <div class="piro-perro" aria-hidden="true"><span class="marco">${orejeras}</span></div>
   <div class="piro-txt">
     <h2 id="piroTitle">En Ramallo, <em>pirotecnia cero</em></h2>
@@ -124,7 +153,14 @@ if ('IntersectionObserver' in window) {
   const ojo = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('pausa', !e.isIntersecting)), { rootMargin: '80px 0px' });
   zonas.forEach(z => ojo.observe(z));
 }
-const cielos = [...document.querySelectorAll('.nv-cielo')], medir = () => cielos.map(c => [c, c.offsetHeight]).forEach(([c, h]) => c.style.setProperty('--alto', h + 20 + 'px'));
+/* La barra del navegador acompaña al encabezado: noche arriba, crema al bajar */
+const barra = $('meta[name="theme-color"]'), cabeza = $('.site-header');
+if (barra && cabeza) {
+  const teñir = () => { barra.content = cabeza.classList.contains('scrolled') ? '#F9F3ED' : '#1F120A'; };
+  new MutationObserver(teñir).observe(cabeza, { attributeFilter: ['class'] });
+  teñir();
+}
+const cielos = [...document.querySelectorAll('.nv-cielo')], medir = () => cielos.map(c => [c, c.offsetHeight]).forEach(([c, h]) => c.style.setProperty('--alto', h + 40 + 'px'));
 medir(); addEventListener('load', medir); addEventListener('resize', medir, { passive: true });
 
 /* ---------- Al tocar un botón saltan unas chispas ---------- */
